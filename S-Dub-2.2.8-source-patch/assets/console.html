@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>S-Dub</title>
+<style>
+/* S-Dub layout — inlined at build time */
+</style></head><body><section id="panel" role="dialog" aria-modal="true" aria-label="S-Dub"></section>
+<script>
+const $=x=>document.getElementById(x);
+let advancedRate=false;
+const panel=$('panel');
+const paths={
+bookmark:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z',
+saved:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z M9 10l2 2 4-4',
+settings:'M9 3h6l.6 2.6L18 7l2.4-.6 2 4-2 1.6v1l2 1.6-2.4 4-2.5-.7-2 1.2L15 22H9l-.6-2.9-2-1.2-2.5.7-2.4-4 2-1.6v-1l-2-1.6 2-4L6 7l2.4-1.4z M15.5 12.4a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+rewind:'M12 1L8 4l4 3M8 4h4a9 9 0 1 1-8 5',
+forward:'M12 1l4 3-4 3m4-3h-4a9 9 0 1 0 8 5',
+shorts:'M8 2h8q3 0 3 3v14q0 3-3 3H8q-3 0-3-3V5q0-3 3-3 M10 9l5 3-5 3z',
+library:'M4 4v16M9 4v16M14 5l6-1 2 15-6 1z',
+voice:'M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0z M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3',
+trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+arrow:'M4 12h16m-6-6 6 6-6 6',
+
+wave:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',close:'M6 6l12 12M6 18L18 6',back:'M15 4l-8 8 8 8',play:'M6 4l13 8-13 8z',pause:'M8 4v16m8-16v16',prev:'M5 5v14m14-14L8 12l11 7z',next:'M19 5v14M5 5l11 7-11 7z',
+speed:'M3 17a10 10 0 1 1 18 0M12 13l5-5M5 17h14',eq:'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-7 3v4',moon:'M21 14A9.4 9.4 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+list:'M3 5h13M3 11h10M3 17h7m6-5 6 4-6 4z',timer:'M3 13a9 9 0 1 1 18 0 9 9 0 1 1-18 0M12 8v5l3 2M9 1h6',full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',mini:'M2 4h20v16H2zM11 11h8v6h-8z',dl:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',cc:'M3 5h18v14H3zM5 11h3m3 0h7M5 15h8m3 0h2',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',tune:'M12 3l8 3v6q0 5-8 10-8-5-8-10V6zM8 12l3 3 5-6',plus:'M12 5v14M5 12h14',dots:'M4 12h1m6 0h1m6 0h1',share:'M8 8H4v13h16V8h-4M12 15V2M8 6l4-4 4 4',person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 1 1 16 0',home:'M2 11L12 3l10 8m-17-2v12h5v-7h4v7h5V9',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'
+};
+const ic=k=>k?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>':'';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const desc={close:'Đóng',back:'Quay lại',play:'Phát',pause:'Tạm dừng',settings:'Cài đặt',sun:'Chuyển sang tối',moon:'Chuyển sang sáng',prev:'Video trước',next:'Video tiếp theo',rewind:'Lùi 10 giây',forward:'Tiến 10 giây',trash:'Bỏ mốc xem',plus:'Thêm video',dots:'Tùy chọn',arrow:'Tìm kiếm'};
+const b=(label,act,k='',cl='')=>'<button class="'+cl+'" data-a="'+esc(act)+'" aria-label="'+esc(label||desc[k]||k)+'">'+ic(k)+esc(label)+'</button>';
+const row=(...a)=>'<div class="row">'+a.join('')+'</div>';
+const block=(label,a,k='',cl='')=>b(label,a,k,'block '+cl);
+const p=t=>'<p class="small">'+esc(t)+'</p>';
+let state={},page='main',idx=-1,tIndex=-1,stack=[],lastMarkup='',motion;
+const fmtTime=n=>[Math.floor(n/3600)||null,Math.floor(n/60)%60,Math.floor(n%60)].filter(n=>n!==null).map((n,i)=>i?String(n).padStart(2,'0'):n).join(':');
+const line='<div class="break"></div>';
+const switchRow=(label,key,k,on)=>'<button class="switch" role="switch" aria-checked="'+!!on+'" data-a="'+key+'">'+ic(k)+'<span>'+esc(label)+'</span><i class="toggle"></i></button>';
+const actions=(...a)=>'<div class="actions">'+a.join('')+'</div>';
+const empty=(icon,title,hint)=>'<div class="empty">'+ic(icon)+'<b>'+esc(title)+'</b>'+p(hint)+'</div>';
+let counter=0,measured=0,scrubbing=false,dirty=false;
+function stopCounter(){
+  clearTimeout(counter);counter=0;scrubbing=false;
+}
+function showTime(ms){
+  const out=$('elapsed');
+  if(out)out.textContent=fmtTime(Math.floor(ms/1000));
+}
+function showClock(){
+  clearTimeout(counter);
+  if(page!=='main'||!$('seek')||scrubbing)return;
+  const time=Math.min(state.duration,state.position+Math.round((performance.now()-measured)*(state.velocity||0)));
+  $('seek').value=time;
+  showTime(time);
+  if(time<state.duration && state.playing && state.velocity>0 && !document.hidden)counter=setTimeout(showClock,500);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCounter();else showClock();});
+function send(action,value=''){window.NativeUI.postMessage(JSON.stringify({action,value}));}
+function back(){
+  if(!stack.length)return send('close');
+  const last=stack.pop();
+  idx=last.idx;tIndex=last.tIndex;
+  go(last.page,false,last.scroll);
+}
+function go(target,push=true,scroll=0){
+  if(push && page!==target)stack.push({page,idx,tIndex,scroll:panel.scrollTop});
+  stopCounter();page=target;draw();panel.scrollTop=scroll;
+  if(page==='search'||page==='new'||page==='rename')$('text')?.focus({preventScroll:true});
+}
+function render(s,target){
+  if(scrubbing && !target && s.id===state.id){dirty=true;}
+  else {dirty=false;scrubbing=false;}
+  measured=performance.now();
+  state={position:0,speed:1,eq:[0,0,0,0,0],zoom:1,lists:[],marks:[],repeat:0,current:-1,selected:-1,...s};
+  document.documentElement.classList.toggle('light',s.theme==='light');
+  if(dirty)return;
+  if(target){
+    const editing=['list','lists'].includes(target) && ['lists','list','new','rename','track','delete'].includes(page);
+    const oldScroll=panel.scrollTop;
+    idx=s.selected??-1;tIndex=-1;
+    if(editing){
+      stack=stack.filter(t=>['main','library'].includes(t.page));
+      if(target==='list')stack.push({page:'lists',idx,tIndex:-1,scroll:0});
+    }else stack=[];
+    go(target,false,editing && page===target?oldScroll:0);
+    if(!editing && !matchMedia('(prefers-reduced-motion: reduce)').matches && panel.animate){
+      motion?.cancel();
+      motion=panel.animate([{transform:'translateY(18px)',opacity:.7},{transform:'none',opacity:1}],{duration:145,easing:'ease-out'});
+    }
+  }else if(['main','library','list','lists','options','timer'].includes(page) && !panel.querySelector('input:focus:not(#seek)')){
+    if(page==='timer' && ($('minutes')?.value||$('time')?.value))return;
+    draw();
+  }
+}
+const eqnames=['Bass','Low mid','Mid','High mid','Treble'];
+const presets={'Phẳng':[0,0,0,0,0],'Bass':[6,3,0,0,1],'Giọng nói':[-3,-1,3,4,1],'Pop':[2,0,2,1,3],'Cổ điển':[3,2,-1,1,4]};
+const fmt=n=>Number(n).toFixed(2)+'×';
+const slider=(i,min,max,step,value)=>'<input aria-label="'+i+'" type="range" data-i="'+i+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">';
+function draw(){
+ const s=state,L=s.lists?.[idx],T=L?.items?.[tIndex];let name='',body='';
+ if(page==='main'){
+  name='S-Dub';
+  if(s.id){
+    const saved=s.marks.some(m=>m.id===s.id),hasQueue=s.current>=0 && s.lists[s.current]?.items?.some(t=>t.id===s.id);
+    body+='<div class="track"><div><small>'+(s.playing?'Đang phát':'Tạm dừng')+' · '+Number(s.speed)+'×</small><b>'+esc(s.title||s.id)+'</b></div>'+b('','jump:-10','rewind','plain jump')+b('',s.playing?'pause':'play',s.playing?'pause':'play','plain transport')+b('','jump:10','forward','plain jump')+'</div>';
+    if(s.duration>0)body+='<div class="timeline"><time id="elapsed"></time><input type="range" aria-label="Vị trí phát" id="seek" step="1" min="0" max="'+s.duration+'"><time>'+fmtTime(Math.floor(s.duration/1000))+'</time></div>';
+    if(hasQueue)body+=row(b('Video trước','prev','prev'),b('Hàng đợi','queue','list'),b('Video sau','next','next'))+'<div class="space"></div>';
+    body+='<div class="feature">'+b(s.dubbing?'Tắt lồng tiếng':'Bật lồng tiếng','quick','wave','hot')+b('Giọng đọc','dub','voice')+'</div>';
+    const items=[['Tốc độ','speed','speed'],['Phụ đề','subs','cc'],['Chỉnh âm','eq','eq'],['Hẹn giờ','timer','timer',s.alarm?'sel':''],['Màn hình','screen','full'],[saved?'Cập nhật mốc':'Lưu mốc','savePoint',saved?'saved':'bookmark',saved?'sel':''],['Danh sách','lists','list'],['Chia sẻ','share','share']];
+    body+='<div class="grid">'+items.map(i=>b(...i)).join('')+'</div>';
+  }else{
+    body+='<div class="feature">'+b('Chọn giọng đọc','dub','wave','hot')+'</div>';
+    body+='<div class="grid">'+[['Tốc độ','speed','speed'],['Chỉnh âm','eq','eq'],['Hẹn giờ','timer','timer',s.alarm?'sel':''],['Danh sách','lists','list'],['Tải video','files','dl'],['Shorts','shorts','shorts']].map(i=>b(...i)).join('')+'</div>';
+    body+=switchRow('Phát nền','bg','play',s.background)+switchRow('Chặn quảng cáo','filter','tune',s.filter);
+  }
+  body+=actions(s.id?b('Tải video','files','dl'):b('Trang chủ','home','home'),!s.id?b('Tài khoản','account','person'):'',b('Thư viện','library','library'));
+ }else if(page==='library'){
+  name='Thư viện';
+  body=block('Đăng nhập Google trong thẻ YouTube','login','person','hot')+p('Nếu đã đăng nhập, chọn Tài khoản để xem lịch sử. Nhấn ▶ trên thanh trình duyệt để mở video trong S-Dub. Phiên đăng nhập chỉ dùng trong thẻ.')+row(b('Tài khoản','account','person'),b('Kênh đăng ký','subscriptions','shorts'))+row(b('Danh sách','lists','list'),b('Tải video','files','dl'));
+  if(s.resume?.id && s.rememberLast!==false)body+='<div class="label">Xem tiếp</div><div class="item"><span class="marker">'+ic('play')+'</span><button class="grow" data-a="resumeLast"><b>'+esc(s.resume.title||s.resume.id)+'</b><small>'+(s.resume.short?'Shorts từ đầu':fmtTime(s.resume.at))+(s.resume.dub?' · Lồng tiếng':'')+'</small></button>'+b('','clearLast','trash','plain')+'</div>';
+  body+='<div class="label">Đã lưu trên máy<small>'+s.marks.length+' / 100</small></div>';
+  body+=s.marks.length?[...s.marks].reverse().map(m=>'<div class="item"><span class="marker">'+ic(m.short?'shorts':'bookmark')+'</span><button class="grow" data-a="resumePoint:'+esc(m.id)+'"><b>'+esc(m.title||m.id)+'</b><small>'+(m.short?'Shorts':'Xem từ '+fmtTime(m.at))+'</small></button>'+b('','forget:'+m.id,'trash','plain')+'</div>').join(''):empty('bookmark','Chưa lưu video nào','Khi đang xem, chạm S-Dub rồi chọn Lưu mốc để quay lại đoạn đang xem. Shorts được lưu từ đầu.');
+  if(s.marks.length>=100)body+=p('Khi lưu video mới, mốc cũ nhất sẽ được thay thế.');
+  body+=actions(b('Cài đặt','options','settings'));
+ }else if(page==='speed'){
+  name='Tốc độ video';body='<div class="hero" id="speedOut">'+fmt(s.speed)+'</div>'+slider('speed',.25,advancedRate?8:Math.max(2.5,s.speed),.05,s.speed)+'<div class="grid rates">'+[.25,.5,.75,1,1.25,1.5,1.75,2,2.5].map(n=>b(n+'×','rate:'+n,'',s.speed===n?'hot':'')).join('')+'</div>'+block(advancedRate?'⌃ Thu gọn tốc độ':'⌄ Tốc độ nâng cao','advancedRate')+(advancedRate?'<div class="grid rates">'+[3,4,5,6,7,8].map(n=>b(n+'×','rate:'+n,'',s.speed===n?'hot':'')).join('')+'</div>'+p('Trên 3×, giọng lồng tiếng có thể không kịp và một số máy tắt âm thanh.'):'')+p('Tốc độ giọng đọc có thể chỉnh riêng trong Lồng tiếng.');
+ }else if(page==='eq'){
+  name='Bộ chỉnh âm';body=p('Áp dụng cho âm thanh gốc khi WebView cho phép xử lý nguồn phát.')+row(...Object.keys(presets).slice(0,3).map((n,i)=>b(n,'eq:'+i)))+row(b('Pop','eq:3'),b('Cổ điển','eq:4'))+'<div class="space"></div>'+eqnames.map((n,i)=>'<div class="eq"><span>'+n+'</span>'+slider(i,-10,10,1,s.eq[i])+'<output id="eq'+i+'">'+s.eq[i]+' dB</output></div>').join('')+block('Đặt lại','eq:0');
+ }else if(page==='search'){
+  name='Tìm trên YouTube';
+  body='<div class="findbox"><input id="text" type="search" enterkeyhint="search" autocomplete="off" aria-label="Từ khóa hoặc liên kết" maxlength="500" placeholder="Tên video hoặc liên kết">'+b('','find','arrow','hot')+'</div>'+row(b('Shorts','shorts','shorts'),b('Thư viện','library','library'))+p('Bạn có thể dán liên kết video hoặc Shorts từ YouTube vào ô tìm kiếm.');
+ }else if(page==='timer'){
+  name='Hẹn giờ tắt';body=p(s.alarm?'Sẽ dừng lúc '+new Date(s.alarm).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'.':'Khi hết giờ, S-Dub dừng phát và trở về trang chủ.')+row(...[15,30,45,60].map(n=>b(n+'′','after:'+n)))+'<div class="label">Sau bao nhiêu phút?</div><input type="number" min="1" max="1440" id="minutes" placeholder="Số phút">'+block('Bắt đầu','after','timer','hot')+'<div class="label">Hoặc chọn giờ cụ thể</div><input type="time" id="time">'+block('Đặt theo giờ','at')+(s.alarm?block('Hủy hẹn giờ','cancelAlarm','','warn'):'');
+ }else if(page==='lists'){
+  name='Danh sách phát';body=block('Tạo danh sách','new','plus','hot')+(!s.lists.length?p('Tạo danh sách để lưu video đang xem. Danh sách chỉ lưu trên máy này.'):'')+s.lists.map((l,i)=>'<div class="item"><button class="grow" data-a="list:'+i+'"><b>'+esc(l.name)+'</b><small>'+l.items.length+' video'+(i===s.current?' · Đang chọn':'')+'</small></button>'+b('','add:'+i,'plus','plain')+b('','start:'+i,'play','plain')+'</div>').join('')+p('Chạm dấu + để thêm video đang xem. Chạm vào tên để sắp xếp và chỉnh sửa.');
+ }else if(page==='new'||page==='rename'){
+  name=page==='new'?'Tạo danh sách':'Đổi tên danh sách';body='<input id="text" maxlength="60" placeholder="Tên danh sách" value="'+(page==='rename'?esc(L?.name):'')+'">'+block('Lưu','save','','hot');
+ }else if(page==='list' && L){
+  name=L.name;body=block('Thêm video đang xem','add:'+idx,'plus','hot')+row(b('Phát','start:'+idx,'play'),b(s.shuffle?'Ngẫu nhiên':'Tuần tự','shuffle','',s.shuffle?'sel':''),b(['Không lặp','Lặp một','Lặp tất cả'][s.repeat],'repeat','',s.repeat?'sel':''))+(L.items.length?'':p('Danh sách chưa có video.'))+L.items.map((t,i)=>'<div class="item"><span class="num">'+(i+1)+'</span><button class="grow" data-a="playTrack:'+i+'"><b class="'+(t.id===s.id?'warn':'')+'">'+esc(t.title||t.id)+'</b><small>'+(t.priority?'Ưu tiên · ':'')+esc(t.id)+'</small></button>'+b('','track:'+i,'dots','plain')+'</div>').join('')+row(b('Đổi tên','rename'),b('Xóa danh sách','delete','','warn'));
+ }else if(page==='track'&&T){
+  name='Tùy chọn video';body=p(T.title)+block('Phát ngay','playTrack:'+tIndex,'play','hot')+row(b('Lên trên','up'),b('Xuống dưới','down'))+block(T.priority?'Bỏ ưu tiên':'Ưu tiên phát tiếp','priority')+block('Bỏ khỏi danh sách','remove','','warn');
+ }else if(page==='delete'&&L){name='Xóa danh sách?';body=p(L.name+' · '+L.items.length+' video')+row(b('Quay lại','list'),b('Xóa','confirmDelete','','hot'));
+ }else if(page==='screen'){
+  name='Màn hình phát';body=block(s.focus?'Trở về bố cục thường':'Toàn màn hình','focus','full','hot')+'<div class="label">Phóng hình</div>'+row(...[1,1.15,1.3,1.5].map(n=>b(n+'×','zoom:'+n,'',s.zoom===n?'sel':'')))+p('Dùng nút Quay lại để thoát toàn màn hình.');
+ }else if(page==='subs'){
+  name='Phụ đề video';body=p('Chọn SRT hoặc VTT lưu trên máy cho video hiện tại. Phụ đề này được ưu tiên khi bật lồng tiếng.')+block('Chọn tệp SRT / VTT','import','cc','hot')+block('Dùng lại phụ đề YouTube','clearSub')+block('Cài đặt hiển thị phụ đề','dub');
+ }else if(page==='files'){
+  name='Tải video';
+  body=block('Tải tệp video MP4/WebM','directFile','dl','hot')+p('Dán đường dẫn trực tiếp đến tệp video bạn có quyền tải. Link trang xem YouTube không phải link tệp; S-Dub không tải trực tiếp video chỉ từ link trang xem.')+block('Hàng đợi và tệp đã tải','downloads','library')+block('Xuất âm thanh từ tệp','export','wave');
+ }else if(page==='options'){
+  name='Cài đặt';
+  body=switchRow('Phát nền','bg','play',s.background)+switchRow('Chặn quảng cáo','filter','tune',s.filter)+block('Mức chặn: '+({light:'Nhẹ',medium:'Vừa',strong:'Mạnh'}[s.adMode]||'Mạnh'),'adMode','tune','left')+switchRow('Giao diện tối','theme','moon',s.theme!=='light')+switchRow('Thanh điều hướng','dock','home',s.dock!==false)+switchRow('Nhớ video gần nhất','rememberLast','bookmark',s.rememberLast!==false)+p('Chỉ lưu một vị trí xem trên máy; có thể xóa trong Thư viện. Không tự phát khi mở ứng dụng.')+p(s.dock===false?'Kéo nút nổi đến vị trí thuận tay. Giữ nút để chọn giọng.':'Giữ nút S-Dub để mở cài đặt giọng. Tắt thanh điều hướng để dùng nút nổi.')+line+
+   block('Giọng đọc và máy chủ riêng','dub','voice','left')+block('Tài khoản YouTube','account','person','left')+block('Tệp và tải xuống','files','dl','left')+block('Tải lại trang','reload','refresh','left')+block('Kiểm tra nút AI YouTube','checkAi','tune','left')+block('Xóa bộ nhớ đệm giọng và dịch','confirmCache','trash','left')+block('Gửi góp ý','feedback','share','left')+p('S-Dub 2.2.8 · Phụ đề được gửi tới các dịch vụ dịch và giọng đã chọn. Microsoft TTS dùng kết nối không chính thức và có thể ngừng hoạt động.');
+ }else if(page==='confirmCache'){
+  name='Xóa bộ nhớ đệm?';body=p('Lần nghe sau sẽ tải lại giọng đọc và bản dịch. Các mốc xem và danh sách phát vẫn được giữ.')+row(b('Hủy','back'),b('Xóa','cache','trash','hot'));
+ }else if(page==='feedback'){name='Góp ý';body='<textarea id="text" rows="5" maxlength="2000" placeholder="Mô tả vấn đề hoặc đề xuất"></textarea>'+p('Chọn ứng dụng và người nhận ở bước tiếp theo. Đừng ghi khóa API hoặc thông tin đăng nhập.')+block('Chia sẻ góp ý','sendFeedback','share','hot');
+ }else {go('main');return;}
+ const top=page==='main'?'<span class="logo">'+ic('wave')+'</span>':(stack.length?b('','back','back','plain'):'');
+ const extra=page==='main'?b('','theme',s.theme==='light'?'sun':'moon','plain')+b('','options','settings','plain'):'';
+ const html='<div id="handle"><div class="grip"></div><header>'+top+'<strong class="cut">'+esc(name)+'</strong>'+extra+b('','close','close','plain')+'</header></div>'+body;
+ if(lastMarkup!==html){panel.innerHTML=html;lastMarkup=html;}
+ showClock();
+}
+panel.onclick=e=>{
+ let a=e.target.closest('button')?.dataset.a;if(!a)return;
+ let [k,x]=a.split(':'),i=Number(x);
+ if(k==='back')return back();
+ if(k==='advancedRate'){advancedRate=!advancedRate;return draw();}
+ if(k==='speed'&&x===undefined)advancedRate=state.speed>2.5;
+ if(k==='queue'){idx=state.current;return go('list');}
+ if(k==='jump')return send('jump',i);
+ if(k==='savePoint')return send(k,state.id);
+ if(k==='resumePoint'||k==='forget')return send(k,x);
+ if(k==='cache'){send('cache');return back();}
+ if(k==='home'||k==='shorts'){return send(k);}
+ if(['library','confirmCache','speed','eq','search','timer','lists','options','new','rename','delete','subs','files','screen','feedback','list','track'].includes(k)&&x===undefined)return go(k);
+ if(k==='list'){idx=i;return go('list');}
+ if(k==='track'){tIndex=i;return go('track');}
+ if(k==='rate'){state.speed=i;send('speed',i);return draw();}
+ if(k==='zoom'){state.zoom=i;send('zoom',i);return draw();}
+ if(k==='eq'){state.eq=[...Object.values(presets)[i]];send('eq',state.eq);return draw();}
+ if(k==='after'){
+   if(x)return send('after',i);
+   const t=$('minutes');if(!t.value||!t.checkValidity()){t.required=true;t.reportValidity();return;}
+   return send('after',Number(t.value));
+ }
+ if(k==='at'){const t=$('time');if(!t.value){t.focus();return;}return send('at',t.value);}
+ if(k==='find'||k==='sendFeedback'){
+   const text=$('text').value.trim();if(!text){$('text').focus();return;}
+   return send(k,text);
+ }
+ if(k==='save')return send(page,{name:$('text').value.trim(),idx});
+ if(['start','add'].includes(k))return send(k,{idx:i});
+ if(['confirmDelete','playTrack','priority','remove','up','down','shuffle','repeat'].includes(k))return send(k,{idx,item:x===undefined?tIndex:i});
+ send(k);
+};
+panel.oninput=e=>{
+ if(e.target.id==='seek'){
+   scrubbing=true;clearTimeout(counter);showTime(Number(e.target.value));return;
+ }
+ let i=e.target.dataset.i;if(i===undefined)return;
+ let v=Number(e.target.value);
+ if(i==='speed'){state.speed=v;$('speedOut').textContent=fmt(v);}
+ else{state.eq[Number(i)]=v;$('eq'+i).textContent=v+' dB';}
+};
+panel.onchange=e=>{
+ if(e.target.id==='seek'){
+   scrubbing=false;state.position=Number(e.target.value);measured=performance.now();
+   send('scrub',{id:state.id,ms:state.position});
+   if(dirty){dirty=false;draw();}else showClock();
+   return;
+ }
+ const i=e.target.dataset.i;if(i==='speed'){send('speed',state.speed);draw();}else if(i!==undefined)send('eq',state.eq);};
+document.body.onclick=e=>{if(e.target===document.body)send('close');};
+document.onkeydown=e=>{
+ if(e.isComposing)return;
+ if(e.key==='Escape')return back();
+ if(e.key==='Enter' && e.target.id==='text' && page!=='feedback'){
+   e.preventDefault();panel.querySelector(page==='search'?'[data-a=find]':'[data-a=save]')?.click();
+ }
+};
+let pull=null;
+panel.addEventListener('pointerdown',e=>{
+ if(e.target.id==='seek'){scrubbing=true;clearTimeout(counter);return;}
+ if(e.target.closest('#handle')&&!e.target.closest('button')&&e.isPrimary){
+   motion?.cancel();pull={id:e.pointerId,y:e.clientY};panel.setPointerCapture(e.pointerId);
+ }
+});
+panel.addEventListener('pointermove',e=>{
+ if(pull?.id!==e.pointerId)return;
+ panel.style.transform='translateY('+Math.max(0,e.clientY-pull.y)+'px)';
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(event,e=>{
+ if(e.target.id==='seek' && scrubbing)setTimeout(()=>{if(scrubbing){scrubbing=false;showClock();}},0);
+ if(pull?.id!==e.pointerId)return;
+ const distance=e.clientY-pull.y;pull=null;
+ panel.style.transform='';
+ if(event==='pointerup'&&distance>65)send('close');
+});
+</script></body></html>
